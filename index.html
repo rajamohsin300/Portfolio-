@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Bento Portfolio</title>
+    <!-- Tailwind CSS for layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons for modern iconography -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts: Inter and Orbitron for that Sci-Fi/Neon look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-primary: #00f3ff;
+            --neon-secondary: #bd00ff;
+            --bg-dark: #0a0a0a;
+            --card-bg: #131313;
+            --border-color: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Inter', sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Noise Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Bento Grid Layout */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .bento-grid {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: repeat(4, minmax(180px, auto));
+            }
+        }
+
+        /* Card Styles */
+        .bento-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* 3D Tilt Effect State */
+        .bento-card:hover {
+            z-index: 10;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Card Spans for Desktop */
+        .col-span-1 { grid-column: span 1; }
+        .col-span-2 { grid-column: span 2; }
+        .row-span-1 { grid-row: span 1; }
+        .row-span-2 { grid-row: span 2; }
+
+        @media (max-width: 1023px) {
+            .lg-col-span-2, .lg-row-span-2 { grid-column: span 1; grid-row: span 1; }
+        }
+
+        /* Neon Text Effect */
+        .neon-text {
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 
+                0 0 5px rgba(0, 243, 255, 0.5),
+                0 0 10px rgba(0, 243, 255, 0.3),
+                0 0 20px rgba(0, 243, 255, 0.1);
+            background: linear-gradient(to right, var(--neon-primary), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Infinite Scroll Animation for Tech Stack */
+        .scroller {
+            max-width: 100%;
+            overflow: hidden;
+            mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+        }
+
+        .scroller__inner {
+            padding-block: 1rem;
+            display: flex;
+            gap: 2rem;
+            width: max-content;
+            animation: scroll 20s forwards linear infinite;
+        }
+
+        @keyframes scroll {
+            to { transform: translate(calc(-50% - 1rem)); }
+        }
+
+        /* Custom Button */
+        .btn-glow {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        .btn-glow:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-primary);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        /* Gradient Blob Background */
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(189, 0, 255, 0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            top: -100px;
+            right: -100px;
+        }
+
+        .blob-2 {
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.1) 0%, rgba(0,0,0,0) 70%);
+            bottom: -100px;
+            left: -100px;
+            top: auto;
+            right: auto;
+        }
+
+        /* Image hover reveal */
+        .project-img {
+            transition: transform 0.5s ease;
+        }
+        .bento-card:hover .project-img {
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+
+    <main class="min-h-screen flex items-center justify-center py-10">
+        
+        <!-- Grid Container -->
+        <div class="bento-grid">
+
+            <!-- Card 1: Hero / Introduction (Large) -->
+            <div class="bento-card col-span-2 row-span-2" data-tilt>
+                <div class="blob"></div>
+                <div class="relative z-10 flex flex-col justify-between h-full">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-xs text-gray-400 font-mono tracking-widest">AVAILABLE FOR WORK</span>
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-2">
+                            Designing the <br>
+                            <span class="neon-text">Future Web</span>
+                        </h1>
+                        <p class="text-gray-400 mt-4 max-w-md text-sm md:text-base">
+                            Creative Developer specializing in interactive UI, 3D web experiences, and scalable frontend architecture.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-8 flex gap-4">
+                        <a href="#" class="btn-glow px-6 py-3 rounded-full text-sm font-semibold flex items-center gap-2">
+                            View Projects <i class="ph ph-arrow-right"></i>
+                        </a>
+                        <button onclick="copyEmail()" class="px-6 py-3 rounded-full text-sm font-semibold text-gray-400 hover:text-white transition-colors">
+                            Copy Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Location & Time (Small) -->
+            <div class="bento-card col-span-1 row-span-1 flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800" data-tilt>
+                <div class="text-center">
+                    <div id="clock" class="text-3xl font-bold font-mono mb-1">00:00</div>
+                    <div class="flex items-center justify-center gap-1 text-gray-400 text-sm">
+                        <i class="ph ph-map-pin text-purple-500"></i>
+                        <span>Islamabad, PK</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Social - Twitter/X (Small) -->
+            <div class="bento-card col-span-1 row-span-1 group cursor-pointer hover:bg-black transition-colors" data-tilt>
+                <div class="absolute top-4 right-4 text-gray-500 group-hover:text-white transition-colors">
+                    <i class="ph ph-arrow-up-right text-xl"></i>
+                </div>
+                <div class="mt-auto">
+                    <i class="ph ph-x-logo text-4xl mb-2 group-hover:text-white transition-colors"></i>
+                    <p class="text-sm text-gray-400">@dev_future</p>
+                </div>
+            </div>
+
+            <!-- Card 4: Featured Project (Tall/Vertical) -->
+            <div class="bento-card col-span-1 row-span-2 p-0 relative group" data-tilt>
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop" 
+                     alt="Project Abstract" 
+                     class="project-img w-full h-full object-cover absolute inset-0 opacity-60 group-hover:opacity-40 transition-opacity">
+                
+                <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black via-black/80 to-transparent">
+                    <h3 class="text-xl font-bold mb-1">Neon Nexus</h3>
+                    <p class="text-xs text-gray-400 mb-3">NextJS • Three.js • Tailwind</p>
+                    <span class="text-xs border border-white/20 px-2 py-1 rounded-md backdrop-blur-sm">Case Study</span>
+                </div>
+            </div>
+
+            <!-- Card 5: Tech Stack (Wide) -->
+            <div class="bento-card col-span-2 row-span-1 flex flex-col justify-center" data-tilt>
+                <h3 class="text-xs font-mono text-gray-500 mb-4 uppercase tracking-widest">Technologies</h3>
+                <div class="scroller" data-direction="left" data-speed="slow">
+                    <div class="scroller__inner text-3xl text-gray-400">
+                        <i class="ph ph-html-logo hover:text-orange-500 transition-colors"></i>
+                        <i class="ph ph-css-logo hover:text-blue-500 transition-colors"></i>
+                        <i class="ph ph-file-js hover:text-yellow-400 transition-colors"></i>
+                        <i class="ph ph-atom hover:text-cyan-400 transition-colors"></i>
+                        <i class="ph ph-database hover:text-green-400 transition-colors"></i>
+                        <i class="ph ph-git-branch hover:text-red-500 transition-colors"></i>
+                        <i class="ph ph-figma-logo hover:text-purple-400 transition-colors"></i>
+                        <!-- Duplicate for infinite scroll loop -->
+                        <i class="ph ph-html-logo hover:text-orange-500 transition-colors"></i>
+                        <i class="ph ph-css-logo hover:text-blue-500 transition-colors"></i>
+                        <i class="ph ph-file-js hover:text-yellow-400 transition-colors"></i>
+                        <i class="ph ph-atom hover:text-cyan-400 transition-colors"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: GitHub (Small) -->
+            <div class="bento-card col-span-1 row-span-1 bg-gray-900 group cursor-pointer" data-tilt>
+                <div class="blob blob-2"></div>
+                <div class="relative z-10 flex flex-col h-full justify-between">
+                    <div class="flex justify-between items-start">
+                        <i class="ph ph-github-logo text-3xl"></i>
+                        <span class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">+12 commits</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold">452</div>
+                        <div class="text-xs text-gray-400">Contributions 2025</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 7: Newsletter / Contact (Wide) -->
+            <div class="bento-card col-span-2 row-span-1 flex flex-row items-center justify-between gap-4" data-tilt>
+                <div class="flex flex-col">
+                    <h3 class="font-bold text-lg">Let's work together</h3>
+                    <p class="text-xs text-gray-400 max-w-[250px]">Open for freelance opportunities and collaborations.</p>
+                </div>
+                <div class="flex gap-2">
+                    <a href="mailto:hello@example.com" class="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 transition-transform">
+                        <i class="ph ph-paper-plane-tilt text-xl"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 1. Digital Clock Logic
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+            document.getElementById('clock').textContent = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 2. Email Copy Logic
+        function copyEmail() {
+            navigator.clipboard.writeText('your.email@example.com');
+            const btn = document.querySelector('button[onclick="copyEmail()"]');
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            btn.classList.add('text-green-400');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('text-green-400');
+            }, 2000);
+        }
+
+        // 3. Vanilla JS Tilt Effect (Lightweight version of Tilt.js)
+        // This adds that premium 3D feel to the cards on hover
+        const cards = document.querySelectorAll('[data-tilt]');
+
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; // x position within the element
+                const y = e.clientY - rect.top;  // y position within the element
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -5; // Max rotation deg
+                const rotateY = ((x - centerX) / centerX) * 5;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+
+        // 4. Scroller Animation Cloning
+        // Ensures the infinite scroll of icons is seamless
+        const scrollers = document.querySelectorAll(".scroller");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            scrollers.forEach((scroller) => {
+                scroller.setAttribute("data-animated", true);
+                const scrollerInner = scroller.querySelector(".scroller__inner");
+                const scrollerContent = Array.from(scrollerInner.children);
+                
+                scrollerContent.forEach((item) => {
+                    const duplicatedItem = item.cloneNode(true);
+                    duplicatedItem.setAttribute("aria-hidden", true);
+                    scrollerInner.appendChild(duplicatedItem);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
+
